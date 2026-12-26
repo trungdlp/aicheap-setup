@@ -164,7 +164,7 @@ def install():
         print("Backup:", backup)
     if not KEY.exists():
         write(KEY, key.encode())
-    for name in ("routing.py", "picker.py", "quota_router.py"):
+    for name in ("routing.py", "picker.py", "quota_router.py", "updater.py"):
         write(ROOT / name, (BASE / name).read_bytes())
     STOP.unlink(missing_ok=True)
     write(INSTANCE, secrets.token_hex(16).encode())
@@ -201,17 +201,29 @@ def uninstall():
             "Move or remove the router override manually before uninstalling."
         )
     stop(startup())
-    for name in ("routing.py", "picker.py", "quota_router.py"):
+    for name in ("routing.py", "picker.py", "quota_router.py", "updater.py"):
         (ROOT / name).unlink(missing_ok=True)
     print("Router removed. Kept key, backups and status. Reopen Codex.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["install", "status", "uninstall"])
+    parser.add_argument("action", choices=["install", "status", "uninstall", "update"])
     args = parser.parse_args()
     if sys.platform not in ("win32", "darwin"):
         parser.error("Requires macOS or Windows.")
+    if args.action == "update":
+        if not INSTANCE.is_file() or not SCRIPT.is_file():
+            raise ValueError("No managed installation. See FALLBACK.md.")
+        updater = runpy.run_path(str(BASE / "updater.py"))
+        legacy = not (ROOT / "updater.py").exists()
+        updater["update"](ROOT, {n: (BASE / n).read_bytes() for n in updater["FILES"]})
+        print(
+            "Updated. Sign out and back in to activate the new menu."
+            if legacy or not healthy()
+            else "Updated. The menu will reload."
+        )
+        return 0
     if args.action == "status":
         active = healthy()
         configured = (

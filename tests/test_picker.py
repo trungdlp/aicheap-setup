@@ -105,7 +105,9 @@ class RoutingTests(unittest.TestCase):
             before = g["load"]()
             self.assertEqual(m["badge"](before), "Economy")
             languages = menu.nametowidget(menu.entrycget("end", "menu"))
+            self.assertEqual(menu.entrycget(10, "label"), "Check for updates")
             languages.invoke(1)
+            self.assertEqual(menu.entrycget(10, "label"), "Kiểm tra cập nhật")
             self.assertEqual(menu.entrycget(9, "label"), "Mở rộng")
             self.assertEqual(m["badge"](before), "Tiết kiệm")
             self.assertEqual(

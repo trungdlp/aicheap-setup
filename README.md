@@ -28,6 +28,8 @@ When a request goes to AI Cheap, it can include chat history, source code, files
 2. [Download the ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip) and extract it. On Windows, double-click **Install-Windows.cmd**. On macOS, open Terminal in the extracted folder and run `bash Install-Mac.command`.
 3. Enter your [AI Cheap API key](https://console.aicheap.io/) when prompted. Reopen Codex and click the floating **Auto** button to choose providers. New installations start in English. Choose **Language / Ngôn ngữ → Tiếng Việt** to switch to Vietnamese, or **English** to switch back.
 
+**Already installed?** Choose **Check for updates** in the floating menu. If the item is missing, use the [one-time upgrade command](FALLBACK.md#upgrade-an-older-router-without-reinstalling). Your key and preferences stay in place.
+
 **Finished installing the menu?** Go to the [English guide to the 18 task categories, presets and troubleshooting](FALLBACK.md#use-the-floating-menu). Skip the direct installer below because it changes the default provider.
 
 ## Direct setup requirements

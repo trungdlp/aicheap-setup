@@ -6,6 +6,11 @@ import http.client, http.server, json, time, threading, pathlib, os
 from compression import zstd
 
 HOME = pathlib.Path(__file__).resolve().parent.parent
+if (
+    HOME.name == "aicheap-switch"
+    and pathlib.Path(__file__).parent.name == "quota-router"
+):
+    HOME = HOME.parent
 
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -228,10 +233,21 @@ def serve():
     with Server(("127.0.0.1", PORT), Proxy) as server:
         server.instance = instance
         server.timeout = 1
+        marker = runpy.run_path(str(root / "updater.py"))["marker"]
+        current = marker(root)
         picker = None
         if (root / "picker.py").is_file() and not (root / "no-picker").exists():
             picker = subprocess.Popen([sys.executable, "-I", str(root / "picker.py")])
         while (root / "instance").exists() and not (root / "stop").exists():
+            version = marker(root)
+            if version != current:
+                try:
+                    server.RequestHandlerClass = runpy.run_path(
+                        str(root / "quota_router.py")
+                    )["Proxy"]
+                    current = version
+                except Exception:
+                    server.event("ReloadError", 500)
             server.handle_request()
         if picker:
             try:

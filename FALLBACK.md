@@ -118,6 +118,27 @@ Models, tools and context limits may differ. Codex may take longer to connect if
 
 ## Update or remove the router
 
+### Update from the floating menu
+
+Choose **Check for updates** or **Kiểm tra cập nhật**. The menu checks the latest commit on [main](https://github.com/trungdlp/aicheap-setup/tree/main). If the four installed program files match, the menu tells you that you are up to date. Documentation-only changes do not prompt an update.
+
+Review the commit ID before choosing **Yes**. The updater downloads Python code from this repository, verifies the files against the selected GitHub tree, checks that they load, and backs up the previous code under `~/.codex/aicheap-router/backups/`. Only accept updates from a repository you trust. No Git client or GitHub login is required. Updates run only when requested.
+
+The menu reloads when you dismiss the success message. New requests use the updated handler. Changes to startup behavior take effect at your next login. The updater leaves your API key, Codex configuration, language, task assignments, button position and compact state in place. If a download fails, check your connection or GitHub API rate limit and retry. An interrupted file replacement triggers rollback on a handled write error.
+
+### Upgrade an older router without reinstalling
+
+If your existing menu has no update command, [download the latest ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip), extract it, open a terminal in the new folder, and run one command.
+
+| Platform | One-time upgrade |
+| --- | --- |
+| Windows | `py -3.14 setup-router.py update` |
+| macOS | `python3.14 setup-router.py update` |
+
+Save your work, then sign out of Windows or macOS and sign back in once. Use the menu for future updates. This command upgrades the managed desktop router only. Direct AI Cheap installations have no floating menu.
+
+### Uninstall
+
 Fully quit Codex. Run the appropriate command from the repository folder.
 
 | Platform | Uninstall command |
@@ -125,7 +146,7 @@ Fully quit Codex. Run the appropriate command from the repository folder.
 | Windows | `py -3.14 setup-router.py uninstall` |
 | macOS | `python3.14 setup-router.py uninstall` |
 
-Uninstall removes the managed proxy configuration and login startup entry. It keeps the API key, backups, status and preferences. To update, uninstall with the old version, download the new version and install it. Your saved choices remain in `~/.codex/aicheap-router/routes.json`. Reopen Codex when finished.
+Uninstall removes the managed proxy configuration and login startup entry. It keeps the API key, backups, status and preferences. Your saved choices remain in `~/.codex/aicheap-router/routes.json`. Reopen Codex when finished.
 
 ## Troubleshooting
 

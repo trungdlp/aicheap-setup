@@ -120,6 +120,14 @@ def make_menu(root, redraw, compact, toggle, switch=None):
     if switch:
         menu.add_command(label="Chuyển cửa sổ", command=switch)
 
+    update_index = menu.index("end") + 1
+
+    def check():
+        runpy.run_path(str(ROOT / "updater.py"))["check_ui"](
+            root, menu, update_index, language() == "vi"
+        )
+
+    menu.add_command(label="Check for updates", command=check)
     locale = tk.StringVar(root)
     languages = new(menu)
 
@@ -144,6 +152,11 @@ def make_menu(root, redraw, compact, toggle, switch=None):
     def refresh():
         lang = language()
         locale.set(lang)
+        if menu.entrycget(update_index, "state") != "disabled":
+            menu.entryconfigure(
+                update_index,
+                label="Kiểm tra cập nhật" if lang == "vi" else "Check for updates",
+            )
 
         def tr(name):
             return translate(name, lang)
@@ -178,6 +191,30 @@ def make_menu(root, redraw, compact, toggle, switch=None):
 
     refresh()
     return menu, refresh, controls
+
+
+def watch_updates(root, folder, restart):
+    marker = runpy.run_path(str(folder / "updater.py"))["marker"]
+    initial = marker(folder)
+
+    def poll():
+        if marker(folder) != initial:
+            from tkinter import messagebox
+
+            messagebox.showinfo(
+                "AI Cheap",
+                (
+                    "Đã cập nhật. Menu sẽ nạp lại."
+                    if language() == "vi"
+                    else "Update installed. The menu will reload."
+                ),
+                parent=root,
+            )
+            restart()
+        else:
+            root.after(1000, poll)
+
+    root.after(1000, poll)
 
 
 def main():
@@ -263,6 +300,19 @@ def main():
             return root.destroy()
         root.after(500, tick)
 
+    def restart():
+        import os
+
+        root.destroy()
+        args = [sys.executable, "-I", str(ROOT / "picker.py")]
+        if sys.platform == "win32":
+            import subprocess
+
+            subprocess.Popen(args, creationflags=subprocess.CREATE_NO_WINDOW)
+        else:
+            os.execv(sys.executable, args)
+
+    watch_updates(root, ROOT, restart)
     draw()
     tick()
     root.mainloop()

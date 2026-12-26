@@ -52,7 +52,7 @@ class SetupTests(unittest.TestCase):
                 .read_text()
                 .replace("PORT = 49381", f"PORT = {port}")
             )
-            for name in ("routing.py", "picker.py"):
+            for name in ("routing.py", "picker.py", "updater.py"):
                 (source / name).write_bytes((BASE / name).read_bytes())
             g["BASE"] = source
             original = b'model="example"\n'
