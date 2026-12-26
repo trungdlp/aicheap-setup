@@ -13,22 +13,24 @@ regular Chat or managed ChatGPT Work conversations. OpenAI documents the
 [shared agent settings and separate ChatGPT Work settings](https://learn.chatgpt.com/docs/developer-settings).
 Linux CLI use is also supported.
 
-## Cài nhanh menu chọn AI trên Windows và macOS
+## Choose one setup
 
-1. Cài [Python 3.14 có Tk](https://www.python.org/downloads/), đăng nhập Codex bằng ChatGPT rồi thoát hẳn ứng dụng.
-2. [Tải ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip) và giải nén. Trong thư mục vừa giải nén, mở **Install-Windows.cmd** hoặc chạy `bash Install-Mac.command` trong Terminal trên macOS.
-3. Nhập khóa [AI Cheap](https://console.aicheap.io/), mở lại Codex. Bấm nút nổi **Auto** để chọn dịch vụ cho từng nhóm. Có thể kéo nút hoặc chọn **Thu nhỏ**, bấm chấm để mở lại.
+| Goal | Installer | Requirements |
+| --- | --- | --- |
+| Choose a provider per task or switch automatically when ChatGPT runs out of quota | [Desktop router and floating menu](FALLBACK.md) | Windows or macOS, Python 3.14 with Tk, ChatGPT sign-in, AI Cheap key |
+| Use AI Cheap as the default provider | [Direct setup](#direct-setup-requirements) | Windows, macOS or Linux CLI, Python 3.11+, AI Cheap key |
 
-**[Hướng dẫn chi tiết, 18 nhóm công việc, dữ liệu gửi đi và cách gỡ](FALLBACK.md)**. Chỉ dùng nếu bạn đồng ý gửi ngữ cảnh cho AI Cheap khi được chọn hoặc khi chuyển tự động. Không chạy thêm trình cài trực tiếp bên dưới nếu đã chọn menu.
+When a request goes to AI Cheap, it can include chat history, source code, files and tool output. AI Cheap may charge for usage. Choose a setup that fits your data-sharing requirements.
 
-## Choose a mode / Chọn chế độ
+## Quick start with the floating menu
 
-- **[ChatGPT trước, tự chuyển sang AI Cheap khi hết quota](FALLBACK.md)** · Windows & macOS · Python 3.14+. See the Vietnamese guide for installation, login startup, status and removal. Fallback sends request context to AI Cheap and can incur charges.
-- **AI Cheap by default** · Python 3.11+. Follow the original instructions below for direct access.
+1. Install [Python 3.14 with Tk](https://www.python.org/downloads/). Sign in to Codex with ChatGPT, then fully quit the app.
+2. [Download the ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip) and extract it. On Windows, double-click **Install-Windows.cmd**. On macOS, open Terminal in the extracted folder and run `bash Install-Mac.command`.
+3. Enter your [AI Cheap API key](https://console.aicheap.io/) when prompted. Reopen Codex and click the floating **Auto** button to choose providers.
 
-Use one mode at a time. The optional router requires ChatGPT sign-in and a local Codex session.
+**Finished installing the menu?** Go to the [English guide to the 18 task categories, presets and troubleshooting](FALLBACK.md#use-the-floating-menu). Skip the direct installer below because it changes the default provider.
 
-## Requirements
+## Direct setup requirements
 
 - [Python 3.11 or newer](https://www.python.org/downloads/), available as
   `python3` on macOS or `py` / `python` on Windows. No Python packages are needed.

@@ -1,51 +1,42 @@
-# Tự chuyển giữa ChatGPT và AI Cheap trên Windows và macOS
+# Choose between ChatGPT and AI Cheap on Windows and macOS
 
-Chế độ này ưu tiên tài khoản ChatGPT cho Codex CLI và Codex chạy cục bộ trong ứng dụng ChatGPT. Proxy áp dụng cho các chat cũ và mới dùng nhà cung cấp mặc định OpenAI trong cùng thư mục cấu hình. Không áp dụng cho ChatGPT trên web, Chat thông thường, tác vụ trên đám mây hoặc cấu hình chọn nhà cung cấp riêng.
+Use the floating menu to choose a provider for each type of work. The default **Auto** mode tries ChatGPT first and switches to AI Cheap when ChatGPT reports that your quota is exhausted.
 
-**Chọn một chế độ.** Nếu muốn tự chuyển khi hết hạn mức, chỉ làm theo trang này. Trình cài `setup-codex.py` trong README đặt AI Cheap làm mặc định.
+The router covers existing and new local Codex chats that use the default OpenAI provider and share the same configuration directory. It works with Codex CLI and **Codex → This computer** in the ChatGPT desktop app. Regular Chat, web chats, cloud tasks and profiles that select a different provider are outside its scope.
 
-## Chọn dịch vụ trên nút nổi
+**Use one installer per machine.** This guide covers `setup-router.py`. The [direct installer](README.md#direct-setup-requirements) sets AI Cheap as the default provider.
 
-Sau khi cài, nút nổi độc lập xuất hiện gần góc dưới bên trái màn hình và tự mở khi đăng nhập. Nút có thể hiện cả khi bạn dùng app khác. Kéo nút để đổi vị trí, bấm **Thu nhỏ** để giữ lại một chấm. Bấm chấm để mở rộng. Bấm phải để xem menu khi thu nhỏ.
+## Before you install
 
-Chọn một nhóm, chọn công việc, sau đó chọn dịch vụ. Ví dụ: **Lập trình → Viết & sửa code → AI Cheap** và **Game & thiết kế → Ảnh, sprite & texture → ChatGPT**. Mỗi lần chọn được lưu ngay cho các yêu cầu tiếp theo trên máy này. Dòng “Gần nhất” là trạng thái HTTP chung của proxy.
+1. Install the ChatGPT desktop app or Codex CLI and [Python 3.14](https://www.python.org/downloads/) with Tk and `compression.zstd`. Keep that Python installation available because the router uses it at login. If you use Homebrew, install the matching Tk package as well.
+2. Sign in to Codex with ChatGPT and send a test message. The router requires ChatGPT sign-in and an [AI Cheap API key](https://console.aicheap.io/) with access to your chosen model. An OpenAI API key alone will not work.
+3. Finish any running Codex tasks. Quit the app with **Cmd+Q** on macOS or **Quit** in the Windows system tray if closing the window leaves it running.
+4. If you already have a router or use AI Cheap as the default provider, see [Update or remove the router](#update-or-remove-the-router) first.
 
-| Nhóm | Các mục tùy chỉnh độc lập |
-|---|---|
-| Lập trình | Code, debug, review, test/build, Git |
-| Game & thiết kế | Unity Editor/MCP, game design, UI/UX, ảnh/sprite, model 3D, video/animation, nhạc/SFX |
-| Công việc | Đọc ảnh, web, tài liệu, file, kế hoạch, chat khác |
+### Privacy and costs
 
-| Chế độ | Cách xử lý |
-|---|---|
-| Auto (mặc định) | Ưu tiên ChatGPT, chuyển AI Cheap khi ChatGPT báo hết quota. |
-| ChatGPT | Chỉ ChatGPT, kể cả khi hết quota. |
-| AI Cheap | Chỉ AI Cheap cho yêu cầu chat đủ điều kiện. |
-| Auto ngược | Ưu tiên AI Cheap. Thử ChatGPT nếu AI Cheap trả 429, 5xx hoặc lỗi kết nối trước khi nhận phản hồi. Không thử lại giữa luồng hoặc khi sai khóa. Hai dịch vụ có thể cùng tính phí nếu mất kết nối. |
+Use the router only on a trusted personal computer. It receives requests and ChatGPT authentication headers over local HTTP on `127.0.0.1:49381` and connects to upstream services over HTTPS. Requests sent to AI Cheap use its own API key. The router does not forward ChatGPT authentication headers to AI Cheap.
 
-Ba lựa chọn nhanh ghi đè toàn bộ 18 mục. **Code AI Cheap • Asset ChatGPT** dành ChatGPT cho ảnh, 3D, video và âm thanh. **Tiết kiệm** dùng thêm ChatGPT cho phân tích ảnh, web, UI, kế hoạch, game design và review. Các mục còn lại dùng AI Cheap. **Auto cho tất cả** trả mọi mục về Auto.
+**AI Cheap can receive the full request context**, including conversation history, source code, file contents and tool results. This applies both to manual selections and automatic switches. Only enable routing for data you can share with that service. Usage may incur charges. Install separately on each machine and keep credentials, login sessions and the `.codex` folder on their original machine.
 
-Proxy phân loại bằng từ khóa Việt/Anh trong tin nhắn mới nhất. Một lượt hỗn hợp có thể bị phân loại sai. Tách yêu cầu hoặc thêm tiền tố `[gpt]`, `[cheap]`, `[auto]`, `[reverse]` để chọn trực tiếp. Ví dụ `[gpt] tạo sprite cá vàng`. Dùng `[asset]` để chọn theo cấu hình ảnh. Menu định tuyến yêu cầu tới mô hình, không đổi dịch vụ của từng plugin và không cấp thêm quyền tạo hình, âm thanh hoặc video.
+## Install from a ZIP
 
-## Trước khi cài
+[Download the latest ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip), extract it, and open the folder containing `setup-router.py`. No administrator privileges are required.
 
-1. Cài [Python 3.14](https://www.python.org/downloads/) có `compression.zstd` và Tk và ứng dụng ChatGPT hoặc Codex CLI. Trên macOS, dùng bản Python cài ổn định, tránh môi trường tạm.
-2. Đăng nhập Codex bằng ChatGPT và thử gửi một tin. Cần khóa [AI Cheap](https://console.aicheap.io/) có quyền dùng model tương ứng. Chế độ này yêu cầu đăng nhập ChatGPT, không dùng khóa OpenAI API.
-3. Thoát hẳn ứng dụng và các tiến trình Codex đang làm việc. Trên macOS dùng Cmd+Q. Trên Windows chọn Quit ở khay hệ thống nếu đóng cửa sổ vẫn để app chạy nền.
-4. Tải [ZIP của repo](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip), giải nén và mở terminal trong thư mục chứa `setup-router.py`. Hoặc dùng Git như bên dưới. Không cần quyền quản trị.
+| Platform | How to start |
+| --- | --- |
+| Windows | Double-click `Install-Windows.cmd`. If the Python launcher is missing, use the manual commands below. |
+| macOS | Open Terminal in the extracted folder and run `bash Install-Mac.command`. Run it from your own desktop session without `sudo`. Allow background execution if macOS asks. |
 
-**Dữ liệu và chi phí.** Chỉ dùng trên máy cá nhân tin cậy. Proxy nhận yêu cầu và thông tin xác thực ChatGPT qua HTTP trên 127.0.0.1, rồi kết nối HTTPS tới ChatGPT. Khi chuyển, AI Cheap nhận nội dung yêu cầu, có thể gồm lịch sử, mã nguồn, tệp và kết quả công cụ. Proxy dùng khóa AI Cheap riêng, không chuyển tiếp tiêu đề xác thực ChatGPT. AI Cheap có thể tính phí. Không bật nếu dữ liệu của bạn không được phép gửi cho bên thứ ba. Không sao chép thư mục .codex, khóa hay phiên đăng nhập giữa các máy.
+Enter the AI Cheap key when prompted. The prompt hides what you type. The installer first checks for a saved key, then checks `AICHEAP_API_KEY`, then prompts you. It stores the key as plaintext in `~/.codex/aicheap-api-key` with restricted permissions. On Windows, `~` means your user folder. If you set `CODEX_HOME`, use that same directory for installation, Codex and all maintenance commands.
 
-## Cài nhanh từ ZIP
+After installation, skip to [Verify the setup](#verify-the-setup).
 
-- Windows: mở `Install-Windows.cmd`. Nếu thiếu Python Launcher, dùng lệnh thủ công bên dưới.
-- macOS: trong Terminal ở thư mục đã giải nén, chạy `bash Install-Mac.command`. Lệnh gọi Python 3.14. Nếu dùng Python từ Homebrew hãy cài cả Tk tương ứng hoặc dùng bản từ python.org.
-- Máy đã dùng bản router trong repo: thoát Codex, dùng lệnh uninstall bên dưới rồi cài bản mới. Các lựa chọn vẫn nằm ở `~/.codex/aicheap-router/routes.json`. Không cài chồng lên bản proxy viết riêng.
-- Nếu gặp lỗi, chạy lệnh status bên dưới. Nếu kiểm tra thành công mà không thấy nút, kiểm tra `py -3.14 -m tkinter` hoặc `python3.14 -m tkinter` rồi đăng xuất và đăng nhập lại máy.
+## Install from a terminal
 
-## Windows PowerShell
+Use this method instead of the ZIP launcher. If you already extracted the ZIP, open a terminal in that folder and skip the first two lines.
 
-Nếu đã tải ZIP, bỏ qua hai dòng đầu.
+### Windows PowerShell
 
 ```powershell
 git clone https://github.com/trungdlp/aicheap-setup.git
@@ -54,11 +45,9 @@ py -3.14 setup-router.py install
 py -3.14 setup-router.py status
 ```
 
-Nếu máy không có lệnh `py`, dùng `python` sau khi kiểm tra phiên bản. Trình cài tạo shortcut **AI Cheap Codex Router** trong Startup của người dùng, chạy ẩn bằng pythonw.exe khi đăng nhập.
+If `py` is unavailable, check `python --version` and use `python` in place of `py -3.14` if it points to Python 3.14. The installer adds an **AI Cheap Codex Router** shortcut to your Startup folder. It starts the router with `pythonw.exe` at login.
 
-## macOS Terminal
-
-Nếu đã tải ZIP, bỏ qua hai dòng đầu.
+### macOS Terminal
 
 ```sh
 git clone https://github.com/trungdlp/aicheap-setup.git
@@ -67,30 +56,80 @@ python3.14 setup-router.py install
 python3.14 setup-router.py status
 ```
 
-Chạy trong phiên đăng nhập đồ họa của chính bạn, không dùng sudo. Trình cài tạo `~/Library/LaunchAgents/io.aicheap.codex-router.plist` và nạp bằng launchctl. Nếu macOS hỏi quyền chạy nền, hãy cho phép.
+The installer creates `~/Library/LaunchAgents/io.aicheap.codex-router.plist` and loads it with `launchctl` for your user account.
 
-## Kiểm tra
+## Verify the setup
 
-- Nhập khóa khi được hỏi, ký tự sẽ không hiện. Trình cài ưu tiên tệp khóa hiện có, sau đó mới lấy biến môi trường `AICHEAP_API_KEY` hoặc hỏi bạn. Tệp khóa dạng văn bản được lưu tại `~/.codex/aicheap-api-key`. Nếu có `CODEX_HOME`, dùng đúng thư mục đó trong mọi lần chạy.
-- Kết quả mong đợi là `Running: True Configured: True Autostart: True`. Mở lại ứng dụng, chọn Codex trên máy này, gửi một tin rồi chạy lại lệnh status. Dòng cuối cho biết thời gian, dịch vụ và mã HTTP gần nhất trên toàn proxy. HTTP 200 chỉ xác nhận dịch vụ đã nhận yêu cầu.
-- Trong chế độ Auto, khi ChatGPT trả HTTP 429 với `usage_limit_reached`, proxy thử lại yêu cầu đó qua AI Cheap. Mỗi chat có thời gian chờ riêng. Proxy thử ChatGPT ở yêu cầu kế tiếp sau thời gian chờ, tối đa 5 phút, mặc định 60 giây nếu không có thời điểm đặt lại. Không kiểm tra khi bạn không gửi tin.
-- Lỗi mạng, 401, 429 do gửi quá nhanh, yêu cầu nén lịch sử và yêu cầu thiếu mã phiên hợp lệ không kích hoạt chuyển đổi. Nếu chỉ có `previous_response_id`, proxy trả 409 vì AI Cheap không thể đọc lịch sử phía ChatGPT. Model, công cụ và giới hạn ngữ cảnh có thể khác nhau. Kết nối HTTP có thể chậm hơn khi Codex thử WebSocket trước.
-- Đây là tích hợp thử nghiệm, phụ thuộc vào giao thức Codex và định dạng lỗi của dịch vụ. Chạy `python3.14 -m unittest discover -s tests -v` hoặc `py -3.14 -m unittest discover -s tests -v` để kiểm tra bằng dữ liệu giả.
+Look for `Running: True Configured: True Autostart: True`. Reopen the app, select **Codex → This computer**, send a message and run the status command again.
 
-## Gỡ, cập nhật và khôi phục
+| Platform | Command |
+| --- | --- |
+| Windows | `py -3.14 setup-router.py status` |
+| macOS | `python3.14 setup-router.py status` |
 
-Thoát hẳn Codex, chạy lệnh phù hợp trong thư mục repo rồi mở lại app.
+The last line shows the time, provider and HTTP status of the most recent response across all chats. HTTP 200 confirms that the provider accepted a request. Check the actual reply to confirm the task finished.
 
-```powershell
-py -3.14 setup-router.py uninstall
-```
+To test both routes, send `[cheap] Reply only with BLUE` and then `[gpt] Repeat the previous color` in the same chat. Check the status after each message. This test uses real accounts and can incur charges. It checks manual routing and context retention without exhausting your quota.
 
-```sh
-python3.14 setup-router.py uninstall
-```
+## Use the floating menu
 
-Lệnh gỡ bỏ cấu hình proxy do trình cài quản lý và tự khởi động, giữ tệp khóa, bản sao lưu và trạng thái. Để cập nhật, gỡ bằng phiên bản cũ, lấy repo mới rồi cài lại.
+The button starts near the lower-left corner of your screen and appears at login. It can stay visible over other apps. Drag it to move it. Click **Thu nhỏ** (Minimize) to leave a dot. Click the dot to expand it or right-click it to access the menu.
 
-- Nếu cổng 49381 đang bận hoặc máy đã có proxy khác, không cài chồng. Trình cài từ chối thay thế `openai_base_url` có sẵn. Nếu đã dùng chế độ AI Cheap mặc định, sao lưu config.toml và bỏ dòng cấp cao nhất `model_provider = "aicheap"` trước khi cài, giữ nguyên bảng nhà cung cấp.
-- Nếu proxy dừng, thoát Codex trước khi sửa. Đăng xuất rồi đăng nhập lại máy hoặc gỡ và cài lại. Nếu cần khôi phục thủ công, bỏ dòng `openai_base_url = "http://127.0.0.1:49381/v1"` trong config.toml rồi mở lại app. Đối chiếu với `config.toml.backup-router-*` trước khi khôi phục toàn bộ để tránh mất chỉnh sửa mới.
-- Các máy đã có bản proxy thủ công riêng cần tiếp tục dùng bản đó hoặc gỡ cấu hình cũ trước. Lệnh uninstall ở đây chỉ quản lý bản trong `~/.codex/aicheap-router`.
+The menu labels are in Vietnamese. To send code to AI Cheap and image generation to ChatGPT, choose **Code AI Cheap • Asset ChatGPT**. To change only one task, choose its group, task and provider. For example, **Lập trình → Viết & sửa code → AI Cheap** sets the coding provider. **Game & thiết kế → Ảnh, sprite & texture → ChatGPT** sets the image provider.
+
+Selections apply immediately to subsequent requests on this machine. **Gần nhất** (Last response) shows the latest status across the router.
+
+| Menu group | Tasks you can configure separately |
+| --- | --- |
+| Lập trình (Programming) | Writing and editing code, debugging, code review and optimization, testing and builds, Git |
+| Game & thiết kế (Games and design) | Unity Editor and MCP, game design, UI/UX, images and sprites, 3D models, video and animation, music and sound effects |
+| Công việc (Other work) | Image analysis, web search, documents, file management, planning, general chat |
+
+### Provider choices
+
+| Menu option | Behavior |
+| --- | --- |
+| Auto | Starts with ChatGPT. Switches to AI Cheap on a qualifying quota error. |
+| ChatGPT | Uses only ChatGPT, even when out of quota. |
+| AI Cheap | Sends eligible chat requests to AI Cheap. |
+| Auto ngược (Reverse Auto) | Starts with AI Cheap. Retries with ChatGPT on HTTP 429, HTTP 5xx or a connection failure before receiving the response. It does not retry invalid credentials or interrupted streams. Both services may charge if the connection drops. |
+
+### Presets and one-message overrides
+
+Each preset replaces all 18 choices.
+
+- **Code AI Cheap • Asset ChatGPT** sends image, 3D, video and audio tasks to ChatGPT. AI Cheap handles everything else.
+- **Tiết kiệm** (Economy) also uses ChatGPT for image analysis, web search, UI/UX, planning, game design and code review. Other tasks go to AI Cheap.
+- **Auto cho tất cả** (Auto for all) resets every category to Auto.
+
+The router classifies the latest message using English and Vietnamese keywords. Mixed requests can be misclassified. Split them into separate messages or start a message with `[gpt]`, `[cheap]`, `[auto]` or `[reverse]`. For example, `[gpt] Create a goldfish sprite` selects ChatGPT directly. Use `[asset]` to follow your image preference.
+
+The menu selects the model provider for a request. Each plugin still uses its own service and permissions. Selecting a provider does not grant access to image, audio or video generation.
+
+## How automatic switching works
+
+In Auto mode, HTTP 429 with `usage_limit_reached` triggers a retry through AI Cheap. Each chat has its own cooldown. The router tries ChatGPT on the next eligible request after the cooldown expires. The wait is capped at five minutes and defaults to 60 seconds when no reset time is available. The router makes no background quota checks while idle.
+
+Ordinary rate limits, HTTP 401 and network errors do not trigger ChatGPT-to-AI-Cheap switching. History compaction and requests without a valid session ID stay with ChatGPT. If a request routed to AI Cheap includes `previous_response_id`, the router returns HTTP 409 because AI Cheap cannot access the previous ChatGPT response.
+
+Models, tools and context limits may differ. Codex may take longer to connect if it tries WebSocket first. This experimental integration depends on the Codex request format and provider error messages.
+
+## Update or remove the router
+
+Fully quit Codex. Run the appropriate command from the repository folder.
+
+| Platform | Uninstall command |
+| --- | --- |
+| Windows | `py -3.14 setup-router.py uninstall` |
+| macOS | `python3.14 setup-router.py uninstall` |
+
+Uninstall removes the managed proxy configuration and login startup entry. It keeps the API key, backups, status and preferences. To update, uninstall with the old version, download the new version and install it. Your saved choices remain in `~/.codex/aicheap-router/routes.json`. Reopen Codex when finished.
+
+## Troubleshooting
+
+- **No floating button.** Check status first. Test Tk with `py -3.14 -m tkinter` on Windows or `python3.14 -m tkinter` on macOS. If the test window opens, sign out of your computer and sign back in.
+- **Port 49381 is busy or a custom URL is already set.** Check your existing proxy before installing. The installer refuses to overwrite an existing `openai_base_url`. The uninstall command manages only the router installed in `~/.codex/aicheap-router`.
+- **AI Cheap is already the default.** Back up `config.toml`, remove the top-level `model_provider = "aicheap"` line and keep the provider table. Sign in with ChatGPT before installing the router.
+- **The router stopped.** Quit Codex. Sign out and back in or reinstall the router. To recover manually, remove the line `openai_base_url = "http://127.0.0.1:49381/v1"` from `config.toml` and reopen Codex. Compare with `config.toml.backup-router-*` before restoring a full backup so you preserve newer edits.
+
+For offline tests with simulated credentials, run `python3.14 -m unittest discover -s tests -v` on macOS or `py -3.14 -m unittest discover -s tests -v` on Windows.
