@@ -73,17 +73,19 @@ To test both routes, send `[cheap] Reply only with BLUE` and then `[gpt] Repeat 
 
 ## Use the floating menu
 
-The button starts near the lower-left corner of your screen and appears at login. It can stay visible over other apps. Drag it to move it. Click **Thu nhỏ** (Minimize) to leave a dot. Click the dot to expand it or right-click it to access the menu.
+**New installations start in English.** Open the floating button and choose **Language / Ngôn ngữ → Tiếng Việt** or **Language / Ngôn ngữ → English**. The menu updates immediately. The router saves your language in `~/.codex/aicheap-router/language.txt` separately from provider choices. Language selection does not affect task classification or the language of model replies.
 
-The menu labels are in Vietnamese. To send code to AI Cheap and image generation to ChatGPT, choose **Code AI Cheap • Asset ChatGPT**. To change only one task, choose its group, task and provider. For example, **Lập trình → Viết & sửa code → AI Cheap** sets the coding provider. **Game & thiết kế → Ảnh, sprite & texture → ChatGPT** sets the image provider.
+The button starts near the lower-left corner of the screen. Drag it to move it. Select **Minimize** to leave a dot. Click the dot to expand it or right-click to access the menu.
 
-Selections apply immediately to subsequent requests on this machine. **Gần nhất** (Last response) shows the latest status across the router.
+To send code to AI Cheap and image generation to ChatGPT, choose **AI Cheap for code • ChatGPT for assets**. To change only one task, choose **Programming → Write & edit code → AI Cheap** or **Games & design → Images, sprites & textures → ChatGPT**.
+
+Selections apply immediately to subsequent requests on this machine. **Last response** shows the latest status across the router.
 
 | Menu group | Tasks you can configure separately |
 | --- | --- |
-| Lập trình (Programming) | Writing and editing code, debugging, code review and optimization, testing and builds, Git |
-| Game & thiết kế (Games and design) | Unity Editor and MCP, game design, UI/UX, images and sprites, 3D models, video and animation, music and sound effects |
-| Công việc (Other work) | Image analysis, web search, documents, file management, planning, general chat |
+| Programming | Writing and editing code, debugging, code review and optimization, testing and builds, Git |
+| Games & design | Unity Editor and MCP, game design, UI/UX, images and sprites, 3D models, video and animation, music and sound effects |
+| Other work | Image analysis, web search, documents, file management, planning, general chat |
 
 ### Provider choices
 
@@ -92,15 +94,15 @@ Selections apply immediately to subsequent requests on this machine. **Gần nh�
 | Auto | Starts with ChatGPT. Switches to AI Cheap on a qualifying quota error. |
 | ChatGPT | Uses only ChatGPT, even when out of quota. |
 | AI Cheap | Sends eligible chat requests to AI Cheap. |
-| Auto ngược (Reverse Auto) | Starts with AI Cheap. Retries with ChatGPT on HTTP 429, HTTP 5xx or a connection failure before receiving the response. It does not retry invalid credentials or interrupted streams. Both services may charge if the connection drops. |
+| Reverse Auto | Starts with AI Cheap. Retries with ChatGPT on HTTP 429, HTTP 5xx or a connection failure before receiving the response. It does not retry invalid credentials or interrupted streams. Both services may charge if the connection drops. |
 
 ### Presets and one-message overrides
 
 Each preset replaces all 18 choices.
 
-- **Code AI Cheap • Asset ChatGPT** sends image, 3D, video and audio tasks to ChatGPT. AI Cheap handles everything else.
-- **Tiết kiệm** (Economy) also uses ChatGPT for image analysis, web search, UI/UX, planning, game design and code review. Other tasks go to AI Cheap.
-- **Auto cho tất cả** (Auto for all) resets every category to Auto.
+- **AI Cheap for code • ChatGPT for assets** sends image, 3D, video and audio tasks to ChatGPT. AI Cheap handles everything else.
+- **Economy** also uses ChatGPT for image analysis, web search, UI/UX, planning, game design and code review. Other tasks go to AI Cheap.
+- **Auto for all** resets every category to Auto.
 
 The router classifies the latest message using English and Vietnamese keywords. Mixed requests can be misclassified. Split them into separate messages or start a message with `[gpt]`, `[cheap]`, `[auto]` or `[reverse]`. For example, `[gpt] Create a goldfish sprite` selects ChatGPT directly. Use `[asset]` to follow your image preference.
 

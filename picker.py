@@ -7,6 +7,57 @@ ROOT = Path(__file__).resolve().parent
 rules = runpy.run_path(str(ROOT / "routing.py"))
 
 
+EN = {
+    "Lập trình": "Programming",
+    "Game & thiết kế": "Games & design",
+    "Công việc": "Other work",
+    "Viết & sửa code": "Write & edit code",
+    "Debug & sửa lỗi": "Debug & fix bugs",
+    "Review & tối ưu": "Review & optimize",
+    "Ảnh, sprite & texture": "Images, sprites & textures",
+    "Model 3D": "3D models",
+    "Nhạc, giọng & SFX": "Music, voice & SFX",
+    "Đọc ảnh & screenshot": "Analyze images & screenshots",
+    "Tìm kiếm web": "Web search",
+    "Quản lý file": "File management",
+    "Phân tích & kế hoạch": "Analysis & planning",
+    "Chat khác": "General chat",
+    "Auto ngược": "Reverse Auto",
+    "Code AI Cheap • Asset ChatGPT": "AI Cheap for code • ChatGPT for assets",
+    "Tiết kiệm": "Economy",
+    "Auto cho tất cả": "Auto for all",
+    "Tùy chọn": "Custom",
+    "Gần nhất": "Last response",
+    "Chưa có phản hồi": "No responses yet",
+    "Thu nhỏ": "Minimize",
+    "Mở rộng": "Expand",
+    "Chuyển cửa sổ": "Switch windows",
+    "Không lưu được lựa chọn": "Could not save settings",
+    "Đang mở…": "Opening…",
+    "Nút AI Cheap": "AI Cheap menu",
+    "Không mở được": "Could not open",
+}
+
+
+def language():
+    try:
+        return (
+            "vi"
+            if (ROOT / "language.txt").read_text(encoding="utf8").strip() == "vi"
+            else "en"
+        )
+    except (OSError, UnicodeError):
+        return "en"
+
+
+def translate(label, lang=None):
+    return EN.get(label, label) if (lang or language()) == "en" else label
+
+
+def badge(routes):
+    return translate(rules["badge"](routes))
+
+
 def make_menu(root, redraw, compact, toggle, switch=None):
     import tkinter as tk
     from tkinter import messagebox
@@ -29,7 +80,9 @@ def make_menu(root, redraw, compact, toggle, switch=None):
         try:
             rules["save"](data)
         except OSError as exc:
-            messagebox.showerror("Không lưu được lựa chọn", str(exc), parent=root)
+            messagebox.showerror(
+                translate("Không lưu được lựa chọn"), str(exc), parent=root
+            )
         refresh()
         redraw()
 
@@ -47,22 +100,19 @@ def make_menu(root, redraw, compact, toggle, switch=None):
             value = tk.StringVar(root)
             controls[key] = (section, n, value, sub)
             for mode, name in rules["OPTIONS"].items():
-                caption = {
-                    "auto": "Auto   ChatGPT → AI Cheap",
-                    "reverse": "Auto ngược   AI Cheap → ChatGPT",
-                }.get(mode, name)
                 sub.add_radiobutton(
-                    label=caption,
+                    label=name,
                     variable=value,
                     value=mode,
                     command=lambda k=key: change(k),
                 )
     menu.add_separator()
-    for mode, name in [
+    presets = [
         ("assets", "Code AI Cheap • Asset ChatGPT"),
         ("save", "Tiết kiệm"),
         ("auto", "Auto cho tất cả"),
-    ]:
+    ]
+    for mode, name in presets:
         menu.add_command(label=name, command=lambda m=mode: apply(rules["preset"](m)))
     menu.add_separator()
     menu.add_command(label="Gần nhất", state="disabled")
@@ -70,22 +120,61 @@ def make_menu(root, redraw, compact, toggle, switch=None):
     if switch:
         menu.add_command(label="Chuyển cửa sổ", command=switch)
 
+    locale = tk.StringVar(root)
+    languages = new(menu)
+
+    def set_language():
+        try:
+            tmp = ROOT / "language.tmp"
+            tmp.write_text(locale.get(), encoding="utf8")
+            tmp.replace(ROOT / "language.txt")
+        except OSError as exc:
+            messagebox.showerror(
+                translate("Không lưu được lựa chọn"), str(exc), parent=root
+            )
+        refresh()
+        redraw()
+
+    for code, name in (("en", "English"), ("vi", "Tiếng Việt")):
+        languages.add_radiobutton(
+            label=name, value=code, variable=locale, command=set_language
+        )
+    menu.add_cascade(label="Language / Ngôn ngữ", menu=languages)
+
     def refresh():
+        lang = language()
+        locale.set(lang)
+
+        def tr(name):
+            return translate(name, lang)
+
         data = rules["load"]()
+        for i, group in enumerate(rules["GROUPS"]):
+            menu.entryconfigure(i, label=tr(group))
         for key, (section, n, var, sub) in controls.items():
             var.set(data[key])
             section.entryconfigure(
                 n,
-                label=rules["LABELS"][key]
+                label=tr(rules["LABELS"][key])
                 + "     •     "
-                + rules["OPTIONS"][data[key]],
+                + tr(rules["OPTIONS"][data[key]]),
             )
+            for index, (mode, name) in enumerate(rules["OPTIONS"].items()):
+                suffix = {
+                    "auto": "   ChatGPT → AI Cheap",
+                    "reverse": "   AI Cheap → ChatGPT",
+                }.get(mode, "")
+                sub.entryconfigure(index, label=tr(name) + suffix)
+        for i, (_, name) in enumerate(presets, 4):
+            menu.entryconfigure(i, label=tr(name))
         try:
             last = (ROOT / "last-status.txt").read_text(encoding="utf8").strip()
         except OSError:
-            last = "Chưa có phản hồi"
-        menu.entryconfigure(8, label="Gần nhất: " + last)
-        menu.entryconfigure(9, label="Mở rộng" if compact() else "Thu nhỏ")
+            last = tr("Chưa có phản hồi")
+        menu.entryconfigure(8, label=tr("Gần nhất") + ": " + last)
+        menu.entryconfigure(9, label=tr("Mở rộng" if compact() else "Thu nhỏ"))
+        if switch:
+            menu.entryconfigure(10, label=tr("Chuyển cửa sổ"))
 
     refresh()
     return menu, refresh, controls
@@ -125,7 +214,7 @@ def main():
         state["y"] = min(max(state["y"], 28), sh - 40)
         root.geometry(f"+{state['x']}+{state['y']}")
         button.config(
-            text="●" if compact() else "●  " + rules["badge"](rules["load"]()) + "   ▾"
+            text="●" if compact() else "●  " + badge(rules["load"]()) + "   ▾"
         )
 
     def toggle():

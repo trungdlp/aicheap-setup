@@ -75,6 +75,7 @@ class RoutingTests(unittest.TestCase):
         self.addCleanup(root.destroy)
         m = runpy.run_path(str(ROOT / "picker.py"))
         with tempfile.TemporaryDirectory() as tmp:
+            m["make_menu"].__globals__["ROOT"] = Path(tmp)
             g = m["rules"]
             g["load"].__globals__.update(
                 ROOT=Path(tmp), PREFS=Path(tmp) / "routes.json"
@@ -98,4 +99,26 @@ class RoutingTests(unittest.TestCase):
             menu.invoke(9)
             refresh()
             self.assertTrue(state[0])
+            self.assertEqual(menu.entrycget(9, "label"), "Expand")
+            self.assertEqual(menu.entrycget(0, "label"), "Programming")
+            menu.invoke(5)
+            before = g["load"]()
+            self.assertEqual(m["badge"](before), "Economy")
+            languages = menu.nametowidget(menu.entrycget("end", "menu"))
+            languages.invoke(1)
             self.assertEqual(menu.entrycget(9, "label"), "Mở rộng")
+            self.assertEqual(m["badge"](before), "Tiết kiệm")
+            self.assertEqual(
+                controls["code"][3].entrycget(3, "label").split("   ")[0], "Auto ngược"
+            )
+            fresh = runpy.run_path(str(ROOT / "picker.py"))
+            fresh["language"].__globals__["ROOT"] = Path(tmp)
+            self.assertEqual(fresh["language"](), "vi")
+            languages.invoke(0)
+            self.assertEqual(fresh["language"](), "en")
+            self.assertEqual(menu.entrycget(9, "label"), "Expand")
+            self.assertEqual(g["load"](), before)
+            for key, (section, n, _, _) in controls.items():
+                self.assertTrue(
+                    section.entrycget(n, "label").replace("•", "").isascii(), key
+                )
