@@ -1,10 +1,24 @@
 """Quota router for existing and new Codex chats. No request/header logging."""
 
-import socket, hashlib, uuid
+import socket, hashlib, uuid, runpy, subprocess, sys
+import io
 import http.client, http.server, json, time, threading, pathlib, os
 from compression import zstd
 
 HOME = pathlib.Path(__file__).resolve().parent.parent
+
+
+ROOT = pathlib.Path(__file__).resolve().parent
+rules = runpy.run_path(str(ROOT / "routing.py"))
+
+
+def decode(raw, encoding):
+    if encoding == "zstd":
+        with zstd.open(io.BytesIO(raw), "rb") as stream:
+            raw = stream.read(64 * 1024 * 1024 + 1)
+        if len(raw) > 64 * 1024 * 1024:
+            raise ValueError("Too large")
+    return json.loads(raw)
 
 
 def chat_id(headers):
@@ -56,6 +70,25 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             return
         self.send_error(426, "Upgrade Required")
 
+    def openai(self, raw):
+        conn = http.client.HTTPSConnection("chatgpt.com", timeout=300)
+        headers = {
+            k: v
+            for k, v in self.headers.items()
+            if k.lower()
+            not in (
+                "host",
+                "connection",
+                "transfer-encoding",
+                "content-length",
+                "accept-encoding",
+            )
+        }
+        conn.request("POST", "/backend-api/codex" + self.path[3:], raw, headers)
+        r = conn.getresponse()
+        self.server.event("ChatGPT", r.status)
+        return conn, r
+
     def do_POST(self):
         conn = None
         try:
@@ -76,25 +109,19 @@ class Proxy(http.server.BaseHTTPRequestHandler):
                 return self.send_error(403, "Sign in with ChatGPT")
             identity = hashlib.sha256(self.headers["Authorization"].encode()).digest()
             scope = (identity, thread)
-            cheap = allowed and self.server.cooldowns.active(scope)
+            selected = "gpt"
+            if allowed and self.headers.get("Content-Encoding", "identity") in (
+                "identity",
+                "zstd",
+            ):
+                body = decode(raw, self.headers.get("Content-Encoding"))
+                selected = rules["select"](body)
+            cheap = selected in ("cheap", "reverse") or (
+                selected == "auto" and self.server.cooldowns.active(scope)
+            )
             if not cheap:
-                conn = http.client.HTTPSConnection("chatgpt.com", timeout=300)
-                headers = {
-                    k: v
-                    for k, v in self.headers.items()
-                    if k.lower()
-                    not in (
-                        "host",
-                        "connection",
-                        "transfer-encoding",
-                        "content-length",
-                        "accept-encoding",
-                    )
-                }
-                conn.request("POST", "/backend-api/codex" + self.path[3:], raw, headers)
-                r = conn.getresponse()
-                self.server.event("ChatGPT", r.status)
-                if allowed and r.status == 429:
+                conn, r = self.openai(raw)
+                if selected == "auto" and r.status == 429:
                     data = r.read(65536)
                     try:
                         err = json.loads(data)["error"]
@@ -112,19 +139,6 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             if cheap:
                 if conn:
                     conn.close()
-                if self.headers.get("Content-Encoding", "identity") not in (
-                    "identity",
-                    "zstd",
-                ):
-                    return self.send_error(415)
-                if self.headers.get("Content-Encoding") == "zstd":
-                    import io
-
-                    with zstd.open(io.BytesIO(raw), "rb") as stream:
-                        raw = stream.read(64 * 1024 * 1024 + 1)
-                    if len(raw) > 64 * 1024 * 1024:
-                        return self.send_error(413)
-                body = json.loads(raw)
                 if body.get("previous_response_id"):
                     return self.send_error(409, "Full history required")
                 body.pop("prompt_cache_key", None)
@@ -132,19 +146,31 @@ class Proxy(http.server.BaseHTTPRequestHandler):
                 body.pop("client_metadata", None)
                 body["store"] = False
                 key = (HOME / "aicheap-api-key").read_text(encoding="utf-8-sig").strip()
-                conn = http.client.HTTPSConnection("api.aicheap.io", timeout=300)
-                conn.request(
-                    "POST",
-                    "/openai/v1/responses",
-                    json.dumps(body).encode(),
-                    {
-                        "Authorization": "Bearer " + key,
-                        "Content-Type": "application/json",
-                        "Accept": "text/event-stream",
-                    },
-                )
-                r = conn.getresponse()
-                self.server.event("AI Cheap", r.status)
+                try:
+                    conn = http.client.HTTPSConnection("api.aicheap.io", timeout=300)
+                    conn.request(
+                        "POST",
+                        "/openai/v1/responses",
+                        json.dumps(body).encode(),
+                        {
+                            "Authorization": "Bearer " + key,
+                            "Content-Type": "application/json",
+                            "Accept": "text/event-stream",
+                        },
+                    )
+                    r = conn.getresponse()
+                    self.server.event("AI Cheap", r.status)
+                except (OSError, http.client.HTTPException):
+                    if selected != "reverse":
+                        raise
+                    r = None
+                if selected == "reverse" and (
+                    r is None or r.status == 429 or 500 <= r.status < 600
+                ):
+                    if conn:
+                        conn.close()
+                    cheap = False
+                    conn, r = self.openai(raw)
             self.send_response(r.status)
             for k, v in r.getheaders():
                 if k.lower() in (
@@ -202,8 +228,16 @@ def serve():
     with Server(("127.0.0.1", PORT), Proxy) as server:
         server.instance = instance
         server.timeout = 1
+        picker = None
+        if (root / "picker.py").is_file() and not (root / "no-picker").exists():
+            picker = subprocess.Popen([sys.executable, "-I", str(root / "picker.py")])
         while (root / "instance").exists() and not (root / "stop").exists():
             server.handle_request()
+        if picker:
+            try:
+                picker.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                picker.terminate()
 
 
 if __name__ == "__main__":

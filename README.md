@@ -13,6 +13,14 @@ regular Chat or managed ChatGPT Work conversations. OpenAI documents the
 [shared agent settings and separate ChatGPT Work settings](https://learn.chatgpt.com/docs/developer-settings).
 Linux CLI use is also supported.
 
+## Cài nhanh menu chọn AI trên Windows và macOS
+
+1. Cài [Python 3.14 có Tk](https://www.python.org/downloads/), đăng nhập Codex bằng ChatGPT rồi thoát hẳn ứng dụng.
+2. [Tải ZIP](https://github.com/trungdlp/aicheap-setup/archive/refs/heads/main.zip) và giải nén. Trong thư mục vừa giải nén, mở **Install-Windows.cmd** hoặc chạy `bash Install-Mac.command` trong Terminal trên macOS.
+3. Nhập khóa [AI Cheap](https://console.aicheap.io/), mở lại Codex. Bấm nút nổi **Auto** để chọn dịch vụ cho từng nhóm. Có thể kéo nút hoặc chọn **Thu nhỏ**, bấm chấm để mở lại.
+
+**[Hướng dẫn chi tiết, 18 nhóm công việc, dữ liệu gửi đi và cách gỡ](FALLBACK.md)**. Chỉ dùng nếu bạn đồng ý gửi ngữ cảnh cho AI Cheap khi được chọn hoặc khi chuyển tự động. Không chạy thêm trình cài trực tiếp bên dưới nếu đã chọn menu.
+
 ## Choose a mode / Chọn chế độ
 
 - **[ChatGPT trước, tự chuyển sang AI Cheap khi hết quota](FALLBACK.md)** · Windows & macOS · Python 3.14+. See the Vietnamese guide for installation, login startup, status and removal. Fallback sends request context to AI Cheap and can incur charges.

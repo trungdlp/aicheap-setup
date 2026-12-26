@@ -98,7 +98,9 @@ def start(path):
             check=True,
             env=env,
         )
-        os.startfile(str(exe), arguments=subprocess.list2cmdline(["-I",str(SCRIPT)]),show_cmd=0)
+        os.startfile(
+            str(exe), arguments=subprocess.list2cmdline(["-I", str(SCRIPT)]), show_cmd=0
+        )
     else:
         write(path, plist(sys.executable, SCRIPT))
         subprocess.run(
@@ -162,7 +164,8 @@ def install():
         print("Backup:", backup)
     if not KEY.exists():
         write(KEY, key.encode())
-    write(SCRIPT, (BASE / "quota_router.py").read_bytes())
+    for name in ("routing.py", "picker.py", "quota_router.py"):
+        write(ROOT / name, (BASE / name).read_bytes())
     STOP.unlink(missing_ok=True)
     write(INSTANCE, secrets.token_hex(16).encode())
     try:
@@ -198,7 +201,8 @@ def uninstall():
             "Move or remove the router override manually before uninstalling."
         )
     stop(startup())
-    SCRIPT.unlink(missing_ok=True)
+    for name in ("routing.py", "picker.py", "quota_router.py"):
+        (ROOT / name).unlink(missing_ok=True)
     print("Router removed. Kept key, backups and status. Reopen Codex.")
 
 
@@ -235,6 +239,13 @@ def main():
         if sys.version_info < (3, 14):
             parser.error("Install Python 3.14+ with compression.zstd.")
         from compression import zstd
+
+        try:
+            import tkinter
+        except ImportError:
+            parser.error(
+                "Tk is required. Install Python 3.14 with Tcl/Tk from python.org."
+            )
 
         install()
 

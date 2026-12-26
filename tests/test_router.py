@@ -52,6 +52,8 @@ class SetupTests(unittest.TestCase):
                 .read_text()
                 .replace("PORT = 49381", f"PORT = {port}")
             )
+            for name in ("routing.py", "picker.py"):
+                (source / name).write_bytes((BASE / name).read_bytes())
             g["BASE"] = source
             original = b'model="example"\n'
             g["CONFIG"].write_bytes(original)
@@ -73,6 +75,7 @@ class SetupTests(unittest.TestCase):
         from compression import zstd
 
         mod = runpy.run_path(str(BASE / "quota_router.py"))
+        fail_cheap = 200
         calls = []
         mode = "usage_limit_reached"
 
@@ -82,7 +85,9 @@ class SetupTests(unittest.TestCase):
 
             def request(self, method, path, body, headers):
                 calls.append((self.host, headers, body))
-                self.status = 429 if mode and self.host == "chatgpt.com" else 200
+                self.status = (
+                    (429 if mode else 200) if self.host == "chatgpt.com" else fail_cheap
+                )
                 self.buf = io.BytesIO(
                     json.dumps(
                         dict(error=dict(type=mode, resets_in_seconds=900))
@@ -166,5 +171,17 @@ class SetupTests(unittest.TestCase):
                         server.cooldowns.deadlines[key] -= 301
                 check(a, [g])
                 check(b, [g])
+                mod["rules"]["select"] = lambda body: "reverse"
+                check(a, [h])
+                for fail_cheap in (429, 500, 503):
+                    check(a, [h, g])
+                fail_cheap = 401
+                check(a, [h], 401)
+                mod["rules"]["select"] = lambda body: "cheap"
+                fail_cheap = 503
+                check(a, [h], 503)
+                mod["rules"]["select"] = lambda body: "gpt"
+                mode = "usage_limit_reached"
+                check(a, [g], 429)
             finally:
                 server.shutdown()
