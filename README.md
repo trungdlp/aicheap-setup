@@ -13,6 +13,13 @@ regular Chat or managed ChatGPT Work conversations. OpenAI documents the
 [shared agent settings and separate ChatGPT Work settings](https://learn.chatgpt.com/docs/developer-settings).
 Linux CLI use is also supported.
 
+## Choose a mode / Chọn chế độ
+
+- **[ChatGPT trước, tự chuyển sang AI Cheap khi hết quota](FALLBACK.md)** · Windows & macOS · Python 3.14+. See the Vietnamese guide for installation, login startup, status and removal. Fallback sends request context to AI Cheap and can incur charges.
+- **AI Cheap by default** · Python 3.11+. Follow the original instructions below for direct access.
+
+Use one mode at a time. The optional router requires ChatGPT sign-in and a local Codex session.
+
 ## Requirements
 
 - [Python 3.11 or newer](https://www.python.org/downloads/), available as
